@@ -6,7 +6,7 @@
 - [Recipes](#recipes)
   - [API log](#api-log)
   - [Database log](#database-log)
-  - [Custom log](#custom-log)
+  - [Creating a child logger](#creating-a-child-logger)
 
 ### General concepts
 
@@ -100,13 +100,25 @@ In production we the recommendation is disable the pretty print (by default is d
 
 #### API log
 
-Pending
+In this recipe we are going to showcase an Express app using Clio.
+
+**Source code:** https://github.com/natura-cosmeticos/clio-nodejs-logger/tree/master/samples/express-api
+
+To add Clio do an Express app you will need:
+
+1. Create a middleware to setup Clio, in our example we created [`clio-middleware.js`](https://github.com/natura-cosmeticos/clio-nodejs-logger/blob/master/samples/express-api/clio-middleware.js)
+
+   * in `requestContext` we are getting some context attributes which origin is header from request
+   * in `createLogger` is possible to enable a "debug mode", where our application will log everything
+   * finally in `contextMiddleware` we are using `domain` to create an execution context and also we setup `res.locals.logger` that is a new Logger instance with the `http` namespace
+2. Create a middleware ([`logging-middleware`](https://github.com/natura-cosmeticos/clio-nodejs-logger/blob/master/samples/express-api/logging-middleware.js)) to log all input and output from our API
+
 
 #### Database log
 
 Pending
 
-#### Custom log
+#### Creating a child logger
 
 Pending
 
