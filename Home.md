@@ -1,7 +1,7 @@
 - [General concepts](#general-concepts)
 - [Giving an execution context to your logger](#giving-an-execution-context-to-your-logger)
 - [Enabling log](#enabling-log)
-  - [During development](#during-development)
+  - [For development](#for-development)
   - [For production](#for-production)
 - [Recipes](#recipes)
   - [API log](#api-log)
@@ -81,7 +81,7 @@ currentDomain.run(myAwesomeAppEntryPoint);
 
 But default log is not outputted, we need to configure the `logLevel` attribute to enable output. The configuration is baed on (debug)[https://www.npmjs.com/package/debug] and it's by namespace not by level. You need to configure the `logLevel` passing it in the Logger constructor but it's also possible via the enviromnent variable `LOG_NAMESPACES`.
 
-#### During development
+#### For development
 
 We recommend you to enable all log namespaces (`LOG_NAMESPACES: '*'`) and enable also pretty print (`LOGS_PRETTY_PRINT: '1'`).
 
@@ -116,9 +116,50 @@ To add Clio do an Express app you will need:
 
 #### Database log
 
-Pending
+In this recipe we are going to showcase an integration with sqlite using TypeORM and Clio.
+
+**Source code:** https://github.com/natura-cosmeticos/clio-nodejs-logger/tree/master/samples/typeorm
+
+For this example to work, we needed to create the following files:
+
+* [`clio-logger.js`](https://github.com/natura-cosmeticos/clio-nodejs-logger/blob/master/samples/typeorm/clio-logger.js) - here we created a custom logger that implements TypeORM logger interface
+* [`config.js`](https://github.com/natura-cosmeticos/clio-nodejs-logger/blob/master/samples/typeorm/config.js) - this the configuration that TypeORM depends on, here we are using sqlite to reduce the recipe scope
+* [`index.js`](https://github.com/natura-cosmeticos/clio-nodejs-logger/blob/master/samples/typeorm/index.js) - here is where the fun stuff happens:
+  * first we have to create our `posts` table
+  * then we a new `post` and if an error occurs we use Clio to log it. All the queries executed also will be printed out, because we enabled TypeORM log mode (`logging: true` in `config.js`)
+* [`post-entity`](https://github.com/natura-cosmeticos/clio-nodejs-logger/blob/master/samples/typeorm/post-entity.js) - this is an entity for TypeORM mapping
 
 #### Creating a child logger
 
-Pending
+In this recipe we are going to show how to create a child logger.
+
+**Source code:**  https://github.com/natura-cosmeticos/clio-nodejs-logger/blob/master/samples/child-logger.js
+
+Child logger can be used when we need to create another namespace, normally when we want to control the ouput of your application. For example, if you have an integration with a legacy system, you can create a child logger with `legacy` namespace, so you can control with `LOG_NAMESPACES` env variable if this namespace should or not should be logged.
+
+This example is short so here is the complete code:
+
+```js
+const Logger = require('@naturacosmeticos/clio-nodejs-logger');
+
+class ChildLoggerSample {
+  constructor() {
+    this.logger = Logger.current().createChildLogger('child-logger');
+  }
+
+  execute() {
+    try {
+      this.logger.debug('Child logger example');
+
+      throw new Error('Sorry...');
+    } catch (error) {
+      this.logger.error(error.message, { errorCode: '5000', stack: error.stack });
+    }
+  }
+}
+
+const childLoggerSample = new ChildLoggerSample();
+
+childLoggerSample.execute();
+```
 
