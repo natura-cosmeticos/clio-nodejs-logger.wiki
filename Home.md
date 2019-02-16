@@ -3,6 +3,7 @@
 - [Enabling log](#enabling-log)
   - [For development](#for-development)
   - [For production](#for-production)
+  - [Graylog format](#graylog-format)
 - [Recipes](#recipes)
   - [API log](#api-log)
   - [Database log](#database-log)
@@ -14,7 +15,7 @@ A good log is fundamental for troubleshooting and `clio-nodejs-logger` exists to
 
 One good practice is have a standard schema. So we defined some basic attributes that exist in the logger context, so we don't need to pass in each `.log` call:
 
-* name: it's value comes from the enviromnent variable `APP_NAME`
+* name: it's value comes from the environment variable `APP_NAME`
 * timestamp: it's generate but the logger itself
 * message: defined by the developer during the logger invocation, eg: `Logger.current().info('my message')`
 * level: also it's defined by the developer during the logger invocation
@@ -79,11 +80,30 @@ currentDomain.run(myAwesomeAppEntryPoint);
 
 ### Enabling log
 
-But default log is not outputted, we need to configure the `logLevel` attribute to enable output. The configuration is baed on (debug)[https://www.npmjs.com/package/debug] and it's by namespace not by level. You need to configure the `logLevel` passing it in the Logger constructor but it's also possible via the enviromnent variable `LOG_NAMESPACES`.
+But default log is not outputted, we need to configure the `logPatterns` attribute to enable output. The configuration is based on [debug](https://www.npmjs.com/package/debug) and it's by namespace and level.
+
+You need to configure the `logPatterns` and `logLevel` in the Logger constructor but it's also possible via the environment variables `LOG_NAMESPACES` and `LOG_LEVEL`.
+
+```js
+const Logger = require('@naturacosmeticos/clio-nodejs-logger');
+
+const logger = new Logger({ logLevel: 'debug', logPatterns: '*' });
+```
+
+A `Logger` instance accepts a configuration with the following parameters:
+
+| Name          | Default                     |  Description    |
+| ------------- | --------------------------- | --------------- |
+| `context`     | `undefined`                 | An object where it attributes will be logged in every log event|
+| `namespace`   | `undefined`                 | Astring with the name your logger namespace (ex: `app`)|
+| `logFormat`   | `undefined`                 | We have only one `graylog` format besides the default|
+| `logLimit`    | 7000 (7kb)                  | The limit size in kb of a log event|
+| `logPatterns` | `undefined`                 | A string with a pattern following [debug](https://www.npmjs.com/package/debug) to enable log ouput (ex: `'*'`)|
+| `logLevel`    | `error`                     | A string that can be one of the following options: `debug`, `error`, `warn` and `log`|
 
 #### For development
 
-We recommend you to enable all log namespaces (`LOG_NAMESPACES: '*'`) and enable also pretty print (`LOGS_PRETTY_PRINT: '1'`).
+We recommend you to enable all log namespaces (`LOG_NAMESPACES: '*'`), levels (`LOG_LEVEL: 'debug'`) and enable also pretty print (`LOGS_PRETTY_PRINT: '1'`).
 
 #### For production
 
@@ -95,6 +115,18 @@ In production we the recommendation is disable the pretty print (by default is d
 * LOG_NAMESPACES: 'db, integration' - `db` and `integration` namespaces will be outputted
 * LOG_NAMESPACES: '*,-db' - it's going to log everthing, except log events with `db` namespace
 * LOG_NAMESPACES: 'http:*,-http:routes' - it's to print every log with `http` namespace, except with the namespace `http:routes`
+
+If you need to enable debug log level, then configure `LOG_LEVEL` equal `debug` (by default debug levels are suppressed).
+
+#### Graylog format
+
+[Graylog](https://www.graylog.org/) has some default attributes (`level`, `message`, `timestamp`) that conflicts with the Clio attributes, so you need to use the graylog format to prepend `log_` to those attributes:
+
+```js
+const Logger = require('@naturacosmeticos/clio-nodejs-logger');
+
+const logger = new Logger({ logFormat: 'graylog', logPatterns: '*' });
+```
 
 ### Recipes
 
